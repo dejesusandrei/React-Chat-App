@@ -94,7 +94,7 @@ export default function Contacts(){
           <button
             key={tab}
             onClick={() => setFilter(tab)}
-						className={`relative flex items-center gap-x-2 capitalize text-[17px] font-semibold px-5 py-2.5 cursor-pointer ${
+						className={`relative flex items-center gap-x-2 capitalize text-[14px] sm:text-[17px] font-semibold px-4 sm:px-5 py-2.5 cursor-pointer ${
             filter === tab? 'border-b border-white text-black dark:text-white': 'text-black dark:text-zinc-400 hover:text-white'}`}>
             <span>{tab}</span>
 						{tab === 'requests' && friendRequests.length > 0 && (<span className="flex items-center justify-center min-w-5 h-5 pr-0.5 text-[12px] font-bold text-white bg-red-500 rounded-full">{friendRequests.length}</span>)}

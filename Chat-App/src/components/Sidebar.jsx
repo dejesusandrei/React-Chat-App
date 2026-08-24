@@ -21,7 +21,7 @@ import settings from '../assets/setting.png'
 import logout from '../assets/logout.png'
 
 
-export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, sidebarHidden, friendRequests, totalUnreadChats, setActiveChat}) {
+export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, sidebarHidden, friendRequests, totalUnreadChats, setActiveChat, width}) {
 	const { user } = useContext(AuthContext);
 	const navigate = useNavigate();
 	const auth = getAuth(app);
@@ -60,6 +60,12 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
     };
   }, []);
 
+	const handleNavClick = () => {
+    if (width < 1024) {
+      setActiveChat(null);
+    }
+  };
+
 	return(
 		<>
 			<aside className={`h-screen bg-zinc-900 text-white fixed top-0 left-0 px-3 py-4 flex flex-col font-roboto z-50  ${isMobile ? 'hidden w-0' : isSidebarOpen ? "w-76" : "w-18"}`}>
@@ -67,7 +73,7 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 					
 					<div className="w-full flex flex-col gap-y-1">
 						<NavLink to="/home/chats" 
-							onClick={() => setActiveChat(null)}
+							onClick={handleNavClick}
 							className={({ isActive }) =>
 							`relative flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>
@@ -86,7 +92,6 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 						</NavLink>
 
 						<NavLink to="/home/contacts" 
-							onClick={() => setActiveChat(null)}
 							className={({ isActive }) =>
 							`relative flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>
@@ -102,7 +107,6 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 						</NavLink>
 
 						<NavLink to="/home/notifications" 
-							onClick={() => setActiveChat(null)}
 							className={({ isActive }) =>
 							`flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>

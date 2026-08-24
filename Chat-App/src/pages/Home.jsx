@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment, useContext } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useSearchParams } from 'react-router-dom';
 import { getDatabase, ref, onValue, onDisconnect, set } from 'firebase/database';
 import app from "../firebase/firebase.config";
@@ -25,6 +25,7 @@ function Home(){
 	const [friendRequests, setFriendRequests] = useState([]);
 	const [friends, setFriends] = useState([]);
 	const [openModal, setOpenModal] = useState(false);
+	const [activeChat, setActiveChat] = useState(null);
 
 	// Initial State Loader: Binabasa ang na-save na read state sa LocalStorage sa unang pag-load ng page
 	const [readChats, setReadChats] = useState(() =>{
@@ -130,12 +131,20 @@ function Home(){
 	const isMobile = width < 80;
 	const sidebarHidden = width >= 600;
 	const closeSidebar = width < 1280;
+	const location = useLocation();
+
+	useEffect(() =>{
+		if (width < 1024) {
+			// MOBILE / TABLET: Kusa nating iclose ang active chat kapag lumipat ng tab
+			setActiveChat(null);
+		}
+	}, [location.pathname, width]);
+
 	useEffect(() =>{
 		if(closeSidebar) setIsSidebarOpen(false);
 	}, [closeSidebar, sidebarHidden]);
 
 	// Dito natin itatago kung sino ang kasalukuyang pino-click na kausap
-  const [activeChat, setActiveChat] = useState(null);
 	const [searchParams] = useSearchParams();
 	const chatIdFromUrl = searchParams.get('id');
 	useEffect(() => {
@@ -164,7 +173,7 @@ function Home(){
 		<>
 			<title>{`${title ? (`${title} | ReiChat`) : ('Reichat')}`}</title>		
 			<main className={`relative h-dvh bg-zinc-950 overflow-hidden py-1.5 px-1.5 sm:py-3.5 flex ${isMobile ? 'ml-0' : isSidebarOpen ? "ml-76" : "ml-18"}`}>
-				<Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} isMobile={isMobile} sidebarHidden={sidebarHidden} friendRequests={friendRequests} totalUnreadChats={totalUnreadChats} setActiveChat={setActiveChat}/>
+				<Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} isMobile={isMobile} sidebarHidden={sidebarHidden} friendRequests={friendRequests} width={width} totalUnreadChats={totalUnreadChats} setActiveChat={setActiveChat}/>
 
 				<aside className={`w-full lg:w-96 xl:w-md shrink-0 h-full p-3 overflow-hidden rounded-lg bg-zinc-800 ${activeChat ? "hidden lg:flex lg:flex-col" : "flex flex-col"}`}>
 					{/* Outlet renders <Chats /> || <Contacts/> */}
