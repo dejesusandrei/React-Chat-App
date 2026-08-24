@@ -21,7 +21,7 @@ import settings from '../assets/setting.png'
 import logout from '../assets/logout.png'
 
 
-export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, sidebarHidden, friendRequests, totalUnreadChats}) {
+export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, sidebarHidden, friendRequests, totalUnreadChats, setActiveChat}) {
 	const { user } = useContext(AuthContext);
 	const navigate = useNavigate();
 	const auth = getAuth(app);
@@ -47,7 +47,6 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
   	setIsProfileOpen((prev) => !prev); // Kapag true, gagawing false. Kapag false, gagawing true!
 	};
 
-
 	useEffect(() => {
     function handleClickOutside(event) {
       // Kapag nag-click sa labas ng buong profileRef container -> ISARA
@@ -67,19 +66,9 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 				<div className="flex flex-col items-center justify-between h-full">
 					
 					<div className="w-full flex flex-col gap-y-1">
-						{/* LOGO */}
-						{/* <div className='flex justify-center items-center grow h-15.5  rounded-md cursor-pointer mb-5'>
-							<div className="image flex justify-center items-center  w-9">
-								<img className="w-full" src={logoWhite} alt="ReiChat icon" />
-							</div>
-							{isSidebarOpen && (
-								<div className="flex flex-col justify-center items-center">
-									<p className='text-white text-[18px] font-mono font-semibold'>ReiChats</p>
-								</div>
-							)}
-						</div> */}
-
-						<NavLink to="/home/chats" className={({ isActive }) =>
+						<NavLink to="/home/chats" 
+							onClick={() => setActiveChat(null)}
+							className={({ isActive }) =>
 							`relative flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>
 								{({ isActive }) => (
@@ -89,14 +78,16 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 										</div>
 										{isSidebarOpen && (<p className={isActive ? "text-white font-semibold" : "text-gray-300 font-semibold"}>Chats</p>)}
 										{totalUnreadChats > 0 && (<span 
-											className={`absolute flex items-center ${isSidebarOpen ? 'bottom-4 right-1 min-w-5 h-5 text-[11px]' : 'bottom-2 right-1 min-w-4 h-4 text-[10px]'} justify-center pr-0.5 font-bold text-white bg-red-500 rounded-full`}>
+											className={`absolute flex items-center ${isSidebarOpen ? 'bottom-4 right-1 min-w-5 h-5 text-[11px]' : 'bottom-2 right-1 min-w-4 h-4 text-[10px]'} justify-center font-bold text-white bg-red-500 rounded-full`}>
 												{totalUnreadChats > 99 ? '99+' : totalUnreadChats}
 										</span>)}	
 									</>
 							)}
 						</NavLink>
 
-						<NavLink to="/home/contacts" className={({ isActive }) =>
+						<NavLink to="/home/contacts" 
+							onClick={() => setActiveChat(null)}
+							className={({ isActive }) =>
 							`relative flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>
 							{({ isActive }) => (
@@ -105,12 +96,14 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 												<img src={isActive ? contactHover : contact} alt="Contacts" />
 										</div>
 										{isSidebarOpen && (<p className={isActive ? "text-white font-semibold" : "text-gray-300 font-semibold"}>Contacts</p>)}
-										{friendRequests.length > 0 && (<span className={`absolute flex items-center ${isSidebarOpen ? 'bottom-4 right-1 min-w-5 h-5 text-[11px]' : 'bottom-2 right-1 min-w-4 h-4 text-[10px]'} justify-center pr-0.5 font-bold text-white bg-red-500 rounded-full`}>{friendRequests.length}</span>)}	
+										{friendRequests.length > 0 && (<span className={`absolute flex items-center ${isSidebarOpen ? 'bottom-4 right-1 min-w-5 h-5 text-[11px]' : 'bottom-2 right-1 min-w-4 h-4 text-[10px]'} justify-center font-bold text-white bg-red-500 rounded-full`}>{friendRequests.length}</span>)}	
 									</>
 							)}
 						</NavLink>
 
-						<NavLink to="/home/notifications" className={({ isActive }) =>
+						<NavLink to="/home/notifications" 
+							onClick={() => setActiveChat(null)}
+							className={({ isActive }) =>
 							`flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>
 								{/* Gamitin ang children callback ng NavLink */}
@@ -129,7 +122,7 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 							
 						<button onClick={() => handleToggleProfile()}
 						ref={profileRef}
-						className={isSidebarOpen ? 'relative flex gap-2 items-center grow h-12.5 p-2 hover:bg-zinc-800 rounded-md cursor-pointer' : 'flex gap-2 items-center grow h-12.5 p-2rounded-md cursor-pointer'}>
+						className={isSidebarOpen ? 'relative flex gap-2 items-center grow h-12.5 p-2 hover:bg-zinc-800 rounded-md cursor-pointer' : 'flex gap-2 items-center grow h-12.5 p-2 rounded-md cursor-pointer'}>
 							<div className="image flex justify-center items-center w-9 h-9 rounded-full "
 							style={{ backgroundColor: getDarkColor(user?.uid) }}>
 								{user?.displayName[0].toUpperCase()}
