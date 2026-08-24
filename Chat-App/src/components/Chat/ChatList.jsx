@@ -32,6 +32,7 @@ export default function ChatList({ search, db }){
 		}
 	};
 
+
 	async function handleRemoveChats(friendUid){
 		if (!user?.uid || !friendUid) return;
 		try {

@@ -21,7 +21,7 @@ import settings from '../assets/setting.png'
 import logout from '../assets/logout.png'
 
 
-export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, sidebarHidden, friendRequests, totalUnreadChats, setActiveChat, width}) {
+export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, sidebarHidden, friendRequests, totalUnreadChats, setActiveChat, width, markNotificationsAsRead, unreadNotificationsCount}) {
 	const { user } = useContext(AuthContext);
 	const navigate = useNavigate();
 	const auth = getAuth(app);
@@ -107,8 +107,9 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 						</NavLink>
 
 						<NavLink to="/home/notifications" 
+							onClick={markNotificationsAsRead}
 							className={({ isActive }) =>
-							`flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
+							`relative flex items-center h-12.5 px-3 rounded-md ${isSidebarOpen? "justify-start gap-3": "justify-center"} 
 							${isActive? "bg-zinc-800": "hover:bg-zinc-800"}`}>
 								{/* Gamitin ang children callback ng NavLink */}
 							{({ isActive }) => (
@@ -117,6 +118,10 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 												<img src={isActive ? notifHover : notif} alt="Notifications" />
 										</div>
 										{isSidebarOpen && (<p className={isActive ? "text-white font-semibold" : "text-gray-300 font-semibold"}>Notifications</p>)}
+										{unreadNotificationsCount > 0 && (<span 
+											className={`absolute flex items-center ${isSidebarOpen ? 'bottom-4 right-1 min-w-5 h-5 text-[11px]' : 'bottom-2 right-1 min-w-4 h-4 text-[10px]'} justify-center font-bold text-white bg-red-500 rounded-full`}>
+												{unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+										</span>)}	
 									</>
 							)}
 						</NavLink>

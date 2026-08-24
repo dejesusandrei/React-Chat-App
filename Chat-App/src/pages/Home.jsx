@@ -74,7 +74,7 @@ function Home(){
 				const data = snapshot.val();
 
 				const incomingList = Object.entries(data)
-					.filter(([_, value]) => ['received', 'accepted', 'cancelled'].includes(value?.status))
+					.filter(([_, value]) => ['received', 'accepted', 'cancelled', 'declined'].includes(value?.status))
 					.map(([senderUid, value]) => ({
 						senderUid,
 						timestamp: value.timestamp,
@@ -171,11 +171,35 @@ function Home(){
 		return isUnread ? acc + 1 : acc;
 	}, 0);
 
+	// 1. Initial State mula sa LocalStorage
+	const [lastReadNotifications, setLastReadNotifications] = useState(() => {
+		if (!user?.uid) return 0;
+		const saved = localStorage.getItem(`readNotifs_${user.uid}`);
+		return saved ? Number(saved) : 0;
+	});
+
+	// 2. Compute ng Unread Count (I-filter ang status at timestamp)
+	const unreadNotificationsCount = friendRequests.filter((req) => {
+		const isReceived = req.status === "received";
+		const isNew = !lastReadNotifications || req.timestamp > lastReadNotifications;
+		return isReceived && isNew;
+	}).length;
+
+	// 3. Function para i-mark as read pag-click sa Notifications tab
+	const markNotificationsAsRead = () => {
+		const now = Date.now();
+		setLastReadNotifications(now);
+		if (user?.uid) {
+			localStorage.setItem(`readNotifs_${user.uid}`, now.toString());
+		}
+	};
+
 	return(
 		<>
 			<title>{`${title ? (`${title} | ReiChat`) : ('Reichat')}`}</title>		
 			<main className={`relative h-dvh bg-zinc-950 overflow-hidden py-1.5 px-1.5 sm:py-3.5 flex ${isMobile ? 'ml-0' : isSidebarOpen ? "ml-76" : "ml-18"}`}>
-				<Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} isMobile={isMobile} sidebarHidden={sidebarHidden} friendRequests={friendRequests} width={width} totalUnreadChats={totalUnreadChats} setActiveChat={setActiveChat}/>
+				<Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} isMobile={isMobile} unreadNotificationsCount={unreadNotificationsCount} markNotificationsAsRead={markNotificationsAsRead}
+				sidebarHidden={sidebarHidden} friendRequests={friendRequests} width={width} totalUnreadChats={totalUnreadChats} setActiveChat={setActiveChat}/>
 
 				<aside className={`w-full lg:w-96 xl:w-md shrink-0 h-full p-3 overflow-hidden rounded-lg bg-zinc-800 ${activeChat ? "hidden lg:flex lg:flex-col" : "flex flex-col"}`}>
 					{/* Outlet renders <Chats /> || <Contacts/> */}

@@ -73,6 +73,7 @@ export default function SuggestedFriends(){
 		try {
 			const isAlreadySent = sentRequests[targetUid]?.status === "sent";
 			const updates = {};
+			const timestamp = Date.now();
 
 			if (isAlreadySent) {
 				updates[`friendRequests/${user.uid}/${targetUid}`] = { status: "cancelled", timestamp };

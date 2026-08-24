@@ -6,6 +6,7 @@ export default function Request({user, db, users, setUsers, friendRequests, setF
 
 	async function handleAcceptRequest(senderUid){
 		if (!user?.uid || !senderUid) return;
+		setLoadingUid(senderUid);
 		try {
 			const updates = {};
 			const timestamp = Date.now();
@@ -28,6 +29,7 @@ export default function Request({user, db, users, setUsers, friendRequests, setF
 		if (!user?.uid || !senderUid) return;
 		try {
 			const updates = {};
+			const timestamp = Date.now();
 			updates[`friendRequests/${user.uid}/${senderUid}`] = { status: "declined", timestamp };
       updates[`friendRequests/${senderUid}/${user.uid}`] = { status: "declined", timestamp };
 
