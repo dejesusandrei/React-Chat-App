@@ -24,7 +24,7 @@ function Home(){
 	const [lastChat, setLastChat] = useState({});
 	const [friendRequests, setFriendRequests] = useState([]);
 	const [friends, setFriends] = useState([]);
-	const [request, setRequest] = useState([]);
+	const [notificationsList, setNotificationsList] = useState([]);
 	const [openModal, setOpenModal] = useState(false);
 	const [activeChat, setActiveChat] = useState(null);
 
@@ -74,7 +74,7 @@ function Home(){
 				const data = snapshot.val();
 
 				const incomingList = Object.entries(data)
-					.filter(([_, value]) => ['received', 'accepted', 'cancelled', 'declined'].includes(value?.status))
+					.filter(([_, value]) => value?.status === 'received')
 					.map(([senderUid, value]) => ({
 						senderUid,
 						timestamp: value.timestamp,
@@ -84,6 +84,22 @@ function Home(){
 				setFriendRequests(incomingList);
 			}else{ setFriendRequests([]); }
 		});
+
+		// Get the notifications
+		const notifRef = ref(db, `notifications/${user.uid}`);
+    const unsubNotifs = onValue(notifRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        // Convert object to array
+        const formattedNotifs = Object.keys(data).map((key) => ({
+          id: key,
+          ...data[key]
+        }));
+        setNotificationsList(formattedNotifs);
+      } else {
+        setNotificationsList([]);
+      }
+    });
 
 		// Get the last message of users
 		const userLastChatRef = ref(db, `lastChatMessage/${user.uid}`);
@@ -116,6 +132,7 @@ function Home(){
 			unsubscribeRequests();
 			unsubscribeUserLastChat();
 			unsubscribeFriends();
+			unsubNotifs();
 		};
 	}, [user?.uid, db]);
 
@@ -171,28 +188,24 @@ function Home(){
 		return isUnread ? acc + 1 : acc;
 	}, 0);
 
-	// 1. Initial State mula sa LocalStorage
 	const [lastReadNotifications, setLastReadNotifications] = useState(() => {
-		if (!user?.uid) return 0;
-		const saved = localStorage.getItem(`readNotifs_${user.uid}`);
-		return saved ? Number(saved) : 0;
-	});
+    if (!user?.uid) return 0;
+    const saved = localStorage.getItem(`readNotifs_${user.uid}`);
+    return saved ? Number(saved) : 0;
+  });
 
-	// 2. Compute ng Unread Count (I-filter ang status at timestamp)
-	const unreadNotificationsCount = friendRequests.filter((req) => {
-		const isReceived = req.status === "received";
-		const isNew = !lastReadNotifications || req.timestamp > lastReadNotifications;
-		return isReceived && isNew;
-	}).length;
+  // Binibilang ang hindi pa nababasang notifications
+  const unreadNotificationsCount = notificationsList.filter((notif) => {
+    return !lastReadNotifications || notif.timestamp > lastReadNotifications;
+  }).length;
 
-	// 3. Function para i-mark as read pag-click sa Notifications tab
-	const markNotificationsAsRead = () => {
-		const now = Date.now();
-		setLastReadNotifications(now);
-		if (user?.uid) {
-			localStorage.setItem(`readNotifs_${user.uid}`, now.toString());
-		}
-	};
+  const markNotificationsAsRead = () => {
+    const now = Date.now();
+    setLastReadNotifications(now);
+    if (user?.uid) {
+      localStorage.setItem(`readNotifs_${user.uid}`, now.toString());
+    }
+  };
 
 	return(
 		<>
@@ -203,7 +216,7 @@ function Home(){
 
 				<aside className={`w-full lg:w-96 xl:w-md shrink-0 h-full p-3 overflow-hidden rounded-lg bg-zinc-800 ${activeChat ? "hidden lg:flex lg:flex-col" : "flex flex-col"}`}>
 					{/* Outlet renders <Chats /> || <Contacts/> */}
-					<Outlet context={{ users, activeChat, setActiveChat, title, setTitle, openModal, setOpenModal, friendRequests, setFriendRequests, lastChat, friends, readChats, setReadChats }}/>
+					<Outlet context={{ users, activeChat, setActiveChat, title, setTitle, openModal, setOpenModal, friendRequests, setFriendRequests, lastChat, friends, readChats, setReadChats, notificationsList }}/>
 				</aside>
 
 				<section className={`h-full bg-zinc-800 grow overflow-hidden rounded-lg md:mx-2 min-w-0 ${activeChat ? "flex flex-col w-full" : "hidden md:flex lg:flex-col"}`}>

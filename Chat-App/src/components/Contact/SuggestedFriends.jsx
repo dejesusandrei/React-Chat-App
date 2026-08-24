@@ -74,18 +74,30 @@ export default function SuggestedFriends(){
 			const isAlreadySent = sentRequests[targetUid]?.status === "sent";
 			const updates = {};
 			const timestamp = Date.now();
+			const notifId = `${user.uid}_${timestamp}`;
 
 			if (isAlreadySent) {
 				updates[`friendRequests/${user.uid}/${targetUid}`] = { status: "cancelled", timestamp };
         updates[`friendRequests/${targetUid}/${user.uid}`] = { status: "cancelled", timestamp };
-				await update(ref(db), updates);
+
+				updates[`notifications/${targetUid}/${notifId}`] = {
+          senderUid: user.uid,
+          status: "cancelled",
+          timestamp,
+        };
 			} else {
 				// Kapag 'Add Friend' - I-save sa Firebase database
 				const timestamp = Date.now();
 				updates[`friendRequests/${user.uid}/${targetUid}`] = { status: "sent", timestamp };
 				updates[`friendRequests/${targetUid}/${user.uid}`] = { status: "received", timestamp };
-				await update(ref(db), updates);
+
+        updates[`notifications/${targetUid}/${notifId}`] = {
+          senderUid: user.uid,
+          status: "received",
+          timestamp,
+        };
 			}
+			await update(ref(db), updates);
 		} catch (error) {
 			console.error("Error updating friend request:", error);
 		}finally{

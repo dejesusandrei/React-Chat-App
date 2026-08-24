@@ -14,8 +14,17 @@ export default function Request({user, db, users, setUsers, friendRequests, setF
 			updates[`friends/${user.uid}/${senderUid}`] = { status: "friends", addedAt: timestamp}
 			updates[`friends/${senderUid}/${user.uid}`] = { status: "friends", addedAt: timestamp}
 
-			updates[`friendRequests/${user.uid}/${senderUid}`] = { status: "accepted", timestamp };
-			updates[`friendRequests/${senderUid}/${user.uid}`] = { status: "accepted", timestamp };
+			// 2. Burahin ang active friend request record
+			updates[`friendRequests/${user.uid}/${senderUid}`] = null;
+			updates[`friendRequests/${senderUid}/${user.uid}`] = null;
+
+			// 3. Mag-save ng notification log para sa nag-send ng request (senderUid)
+			const notifId = `${user.uid}_${timestamp}`;
+			updates[`notifications/${senderUid}/${notifId}`] = {
+				senderUid: user.uid, // Ang nag-accept (ikaw)
+				status: "accepted",
+				timestamp: timestamp
+			};
 
 			await update(ref(db), updates);
 		} catch (error) {
@@ -27,11 +36,19 @@ export default function Request({user, db, users, setUsers, friendRequests, setF
 
 	async function handleDeclineRequest(senderUid){
 		if (!user?.uid || !senderUid) return;
+		setLoadingUid(senderUid);
 		try {
 			const updates = {};
 			const timestamp = Date.now();
-			updates[`friendRequests/${user.uid}/${senderUid}`] = { status: "declined", timestamp };
-      updates[`friendRequests/${senderUid}/${user.uid}`] = { status: "declined", timestamp };
+			updates[`friendRequests/${user.uid}/${senderUid}`] = null;
+      updates[`friendRequests/${senderUid}/${user.uid}`] = null;
+
+			const notifId = `${user.uid}_${timestamp}`;
+			updates[`notifications/${senderUid}/${notifId}`] = {
+				senderUid: user.uid,
+				status: "declined",
+				timestamp: timestamp
+			};
 
 			await update(ref(db), updates);
 		} catch (error) {

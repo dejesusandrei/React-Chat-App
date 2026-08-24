@@ -11,9 +11,22 @@ export default function FriendList({userFriends, users, user, db, filterType = '
 		if (!user?.uid || !friendUid) return;
 		try {
 			const updates = {};
-			// Remove friendship from both users
-				updates[`friends/${user.uid}/${friendUid}`] = null;
-				updates[`friends/${friendUid}/${user.uid}`] = null;
+			const timestamp = Date.now();
+			// 1. Tanggalin ang friendship status ng dalawang user
+			updates[`friends/${user.uid}/${friendUid}`] = null;
+			updates[`friends/${friendUid}/${user.uid}`] = null;
+
+			// 2. Linisin ang mga natitirang friendRequests entries para hindi mag-flicker sa UI
+			updates[`friendRequests/${user.uid}/${friendUid}`] = null;
+			updates[`friendRequests/${friendUid}/${user.uid}`] = null;
+
+			// 3. Magpadala ng notification entry sa kabilang user
+			const notifId = `${user.uid}_${timestamp}`;
+			updates[`notifications/${friendUid}/${notifId}`] = {
+				senderUid: user.uid,
+				status: "unfriended", // o anumang custom status na gusto mo
+				timestamp,
+			};
 			await update(ref(db), updates);
 		} catch (error) {
 			console.error("Error removing friend request:", error);
