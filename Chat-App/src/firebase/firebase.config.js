@@ -17,8 +17,20 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase
+// 1. Safety Check para sa Environment Variables
+if (!firebaseConfig.projectId) {
+  console.error("Firebase Error: VITE_FIREBASE_PROJECT_ID is undefined. Check your .env file!");
+}
+
+// 2. Initialize Firebase App
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+
+// 3. Safe Analytics Initialization (Hindi mag-e-error kahit sarado o unsupported)
+export let analytics;
+isSupported().then((supported) => {
+  if (supported) {
+    analytics = getAnalytics(app);
+  }
+});
 
 export default app;
