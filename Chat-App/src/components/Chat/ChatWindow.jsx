@@ -132,22 +132,6 @@ export default function ChatWindow({activeChat, onBack}){
                 </span>
 							</div>
 						</div>
-
-						{/* Right Section: Action Buttons */}
-						<div className="flex items-center sm:gap-2 shrink-0">
-							<button 
-								onClick={() => alert('Not available yet')} 
-								className="flex justify-center items-center cursor-pointer w-9 h-9 sm:w-10 sm:h-10 rounded-full  hover:bg-zinc-800 active:bg-zinc-700 transition-colors"
-								title="Call">
-								<img className="w-4 h-4 sm:w-5.5 sm:h-5.5" src={Phone} alt="Call" />
-							</button>
-							<button 
-								onClick={() => alert('Not available yet')} 
-								className="flex justify-center items-center cursor-pointer w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-zinc-800 active:bg-zinc-700 transition-colors"
-								title="Conversation Information">
-								<img className="w-4.5 h-4.5 sm:w-6 sm:h-6" src={Info} alt="Info" />
-							</button>
-						</div>
 					</div>
 
 					{/* 2. Chat Messages Container (Scrollable Area) */}
@@ -156,14 +140,14 @@ export default function ChatWindow({activeChat, onBack}){
 					</div>
 
 					{/* 3. Bottom Chat Input Area */}
-					<div className="p-3 border-t border-zinc-900 bg-zinc-800">
+					<div className="p-3 mb-3 border-t border-zinc-900 bg-zinc-800">
 						<div className="flex items-end gap-3 bg-zinc-700/60 rounded-2xl p-2 border overflow-hidden border-zinc-700 focus-within:border-violet-400 transition">
 							<textarea
 								ref={textareaRef}
 								value={messageText}
 								placeholder="Type a message..."
 								rows={1}
-								className="w-0 grow bg-transparent text-white text-base scrollbar-none placeholder-zinc-400 resize-none outline-none px-2 py-1.5 max-h-32 overflow-y-auto"
+								className="w-0 grow bg-transparent text-white text-[14px] sm:text-base scrollbar-none placeholder-zinc-400 resize-none outline-none px-2 py-1.5 max-h-32 overflow-y-auto"
 								onInput={(e) => {
 									// Kusa itong lalaki depende sa haba ng text hanggang sa max-h-32 (128px)
 									e.target.style.height = "auto";
@@ -180,9 +164,9 @@ export default function ChatWindow({activeChat, onBack}){
 							/>
 							{/* Send Button */}
 							<button 
-								className="flex justify-center items-center w-9 h-9 bg-violet-500 overflow-hidden hover:bg-violet-600 text-white rounded-full transition shrink-0 cursor-pointer"
+								className="flex justify-center items-center w-8 h-8 sm:w-9 sm:h-9 bg-violet-500 overflow-hidden hover:bg-violet-600 text-white rounded-full transition shrink-0 cursor-pointer"
 								onClick={() => { sendMessage(); }}>
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 pl-0.5">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4.5 h-4.5 sm:w-5 sm:h-5 pl-0.5">
 									<path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
 								</svg>
 							</button>

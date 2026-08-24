@@ -165,18 +165,9 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 						after:border-l-8 after:border-l-transparent 
 						after:border-r-8  after:border-r-transparent 
 						after:border-t-8  after:border-t-[#242526]`}>
-
-						<button onClick={() => console.log('Settings')}
-						className="flex items-center cursor-pointer border-b border-zinc-700">
-							<div className="flex gap-x-3 items-center w-full  hover:bg-zinc-600 hover:rounded-md px-2 py-2 mb-2">
-								<img className="shrink-0 w-4 h-4 sm:w-5 sm:h-5" src={settings} alt="Settings" />
-								<span className="text-black dark:text-zinc-200 font-semibold text-[14px] sm:text-[15px]">Settings</span>
-							</div>
-						</button>
-
 						<button onClick={() => handleLogout()}
 						className="flex items-center cursor-pointer">
-							<div className="flex gap-x-3 pr-2 items-center w-full  hover:bg-zinc-600 hover:rounded-md px-2 py-2 mb-2">
+							<div className="flex gap-x-3 pr-2 items-center w-full  hover:bg-zinc-600 hover:rounded-md px-2 py-2 ">
 								<img className="shrink-0 w-4 h-4 sm:w-5 sm:h-5" src={logout} alt="Settings" />
 								<span className="text-black dark:text-zinc-200 font-semibold text-[14px] sm:text-[15px]">Log out</span>
 							</div>
