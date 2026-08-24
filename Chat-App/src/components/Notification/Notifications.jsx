@@ -29,16 +29,16 @@ export default function Notifications(){
 
 	return(
 		<>
-			<div className="flex flex-col ">
-				<header className="header ">
-						<h1 className="text-[25px] font-roboto font-bold text-black dark:text-white">Notification</h1>
-				</header>
+			<header className="header ">
+					<h1 className="text-[25px] font-roboto font-bold text-black dark:text-white">Notification</h1>
+			</header>
+			<div className="flex flex-col flex-1 h-full min-h-0 overflow-y-auto scrollbar-none">
 				{notificationsList.length === 0 ? (
 					<div className='text-center font-poppins text-[14px] sm:text-[15px] truncate text-black dark:text-zinc-200 mt-4'>
 							No notifications found.
 					</div>
 				) : (
-					<div className="flex flex-col justify-center w-full gap-y-1 mt-3">
+					<div className="flex flex-col justify-center  w-full gap-y-1 mt-3">
 						{[...notificationsList].sort((a, b) => {
 							const timeA = a.timestamp || 0;
 							const timeB = b.timestamp || 0;

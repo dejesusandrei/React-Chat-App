@@ -77,8 +77,8 @@ export default function SuggestedFriends(){
 			const notifId = `${user.uid}_${timestamp}`;
 
 			if (isAlreadySent) {
-				updates[`friendRequests/${user.uid}/${targetUid}`] = { status: "cancelled", timestamp };
-        updates[`friendRequests/${targetUid}/${user.uid}`] = { status: "cancelled", timestamp };
+				updates[`friendRequests/${user.uid}/${targetUid}`] = null;
+        updates[`friendRequests/${targetUid}/${user.uid}`] = null;
 
 				updates[`notifications/${targetUid}/${notifId}`] = {
           senderUid: user.uid,

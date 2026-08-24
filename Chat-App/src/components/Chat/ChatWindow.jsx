@@ -6,9 +6,6 @@ import { AuthContext } from "../../context/AuthProvider";
 import ChatMessage from './ChatMessage'
 
 import '../../index.css'
-import Click from '../../assets/click.png'
-import Info from '../../assets/info.png'
-import Phone from '../../assets/phone-call.png'
 
 export default function ChatWindow({activeChat, onBack}){
 	const isOnline = Boolean(activeChat?.isOnline);

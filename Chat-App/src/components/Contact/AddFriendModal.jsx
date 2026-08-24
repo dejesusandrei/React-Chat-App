@@ -1,36 +1,106 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react';
 import { X, UserPlus, Search, Check, AlertCircle } from 'lucide-react';
+import { getDatabase, ref, get, update } from 'firebase/database';
+import app from '../../firebase/firebase.config';
+import { AuthContext } from '../../context/AuthProvider';
 
 export default function AddFriendModal({ isOpen, onClose }) {
-  const [email, setEmail] = useState('');
+  const { user } = useContext(AuthContext);
+  const [emailOrUsername, setEmailOrUsername] = useState('');
   const [status, setStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = useState('');
+  const db = getDatabase(app);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const queryInput = emailOrUsername.trim().toLowerCase();
+    if (!queryInput || !user?.uid) return;
 
     setStatus('loading');
     setErrorMessage('');
 
     try {
-      // Replace with your API call: await addFriendApi(email);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); 
+      // Hanapin ang target user sa Firebase
+      const usersRef = ref(db, 'users');
+      const snapshot = await get(usersRef);
 
+      if (!snapshot.exists()) {
+        throw new Error('No users found in database.');
+      }
+
+      const usersData = snapshot.val();
+      let targetUser = null;
+
+      // Hanapin ang user gamit ang email, username, o full name
+      Object.entries(usersData).forEach(([uid, userData]) => {
+        const uEmail = userData.email?.toLowerCase() || '';
+        const uName = `${userData.firstName || ''} ${userData.lastName || ''}`.toLowerCase().trim();
+        const uUsername = userData.username?.toLowerCase() || '';
+        if (uid !== user.uid && (uEmail === queryInput || uUsername === queryInput || uName === queryInput)) {
+          targetUser = { uid, ...userData };
+        }
+      });
+
+      if (!targetUser) {
+        throw new Error('User not found. Check the email or username.');
+      }
+
+      // Check kung kaibigan na o may naitatag nang request
+      const friendRef = ref(db, `friends/${user.uid}/${targetUser.uid}`);
+      const friendSnapshot = await get(friendRef);
+      if (friendSnapshot.exists()) {
+        const friendVal = friendSnapshot.val();
+        if (friendVal === true || friendVal?.status === 'friends') {
+          throw new Error('You are already friends with this user.');
+        }
+      }
+
+      // Check kung may naitatag nang request
+      const existingReqRef = ref(db, `friendRequests/${user.uid}/${targetUser.uid}`);
+      const reqSnapshot = await get(existingReqRef);
+      if (reqSnapshot.exists()) {
+        const reqStatus = reqSnapshot.val()?.status;
+        
+        if (reqStatus === 'sent') {
+          throw new Error('You already sent a friend request to this user.');
+        }
+        if (reqStatus === 'accepted') {
+          throw new Error('You are already friends with this user.');
+        }
+        if (reqStatus === 'received') {
+          throw new Error('This user has already sent you a friend request. Check your requests.');
+        }
+      }
+
+      const timestamp = Date.now();
+      const notifId = `${user.uid}_${timestamp}`;
+      const updates = {};
+
+      updates[`friendRequests/${user.uid}/${targetUser.uid}`] = { status: 'sent', timestamp };
+      updates[`friendRequests/${targetUser.uid}/${user.uid}`] = { status: 'received', timestamp };
+
+      updates[`notifications/${targetUser.uid}/${notifId}`] = {
+        senderUid: user.uid,
+        status: 'received',
+        timestamp: timestamp
+      };
+
+      await update(ref(db), updates);
       setStatus('success');
       setTimeout(() => {
         handleClose();
       }, 1500);
+
     } catch (err) {
       setStatus('error');
-      setErrorMessage(err.message || 'Failed to send request. User not found.');
+      setErrorMessage(err.message || 'Failed to send friend request.');
     }
   };
 
   const handleClose = () => {
-    setEmail('');
+    setEmailOrUsername('');
     setStatus('idle');
     setErrorMessage('');
     onClose();
@@ -69,8 +139,8 @@ export default function AddFriendModal({ isOpen, onClose }) {
               <input
                 type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={emailOrUsername}
+                onChange={(e) => setEmailOrUsername(e.target.value)}
                 placeholder="e.g. alex@example.com"
                 className="w-full pl-9 pr-4 py-2.5 bg-zinc-800/80 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"/>
             </div>
