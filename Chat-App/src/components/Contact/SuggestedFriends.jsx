@@ -75,8 +75,8 @@ export default function SuggestedFriends(){
 			const updates = {};
 
 			if (isAlreadySent) {
-				updates[`friendRequests/${user.uid}/${targetUid}`] = null;
-				updates[`friendRequests/${targetUid}/${user.uid}`] = null;
+				updates[`friendRequests/${user.uid}/${targetUid}`] = { status: "cancelled", timestamp };
+        updates[`friendRequests/${targetUid}/${user.uid}`] = { status: "cancelled", timestamp };
 				await update(ref(db), updates);
 			} else {
 				// Kapag 'Add Friend' - I-save sa Firebase database

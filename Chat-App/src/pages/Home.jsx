@@ -24,6 +24,7 @@ function Home(){
 	const [lastChat, setLastChat] = useState({});
 	const [friendRequests, setFriendRequests] = useState([]);
 	const [friends, setFriends] = useState([]);
+	const [request, setRequest] = useState([]);
 	const [openModal, setOpenModal] = useState(false);
 	const [activeChat, setActiveChat] = useState(null);
 
@@ -73,10 +74,11 @@ function Home(){
 				const data = snapshot.val();
 
 				const incomingList = Object.entries(data)
-					.filter(([_, value]) => value?.status === 'received')
+					.filter(([_, value]) => ['received', 'accepted', 'cancelled'].includes(value?.status))
 					.map(([senderUid, value]) => ({
 						senderUid,
 						timestamp: value.timestamp,
+						status: value.status,
 					}));
 				
 				setFriendRequests(incomingList);

@@ -107,7 +107,6 @@ export default function FriendList({userFriends, users, user, db, filterType = '
 										</div>
 									)}
 								</div>
-
 							</div>
 						);
 					})}

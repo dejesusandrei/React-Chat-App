@@ -13,9 +13,8 @@ export default function Request({user, db, users, setUsers, friendRequests, setF
 			updates[`friends/${user.uid}/${senderUid}`] = { status: "friends", addedAt: timestamp}
 			updates[`friends/${senderUid}/${user.uid}`] = { status: "friends", addedAt: timestamp}
 
-			// Remove the request
-			updates[`friendRequests/${user.uid}/${senderUid}`] = null;
-      updates[`friendRequests/${senderUid}/${user.uid}`] = null;
+			updates[`friendRequests/${user.uid}/${senderUid}`] = { status: "accepted", timestamp };
+			updates[`friendRequests/${senderUid}/${user.uid}`] = { status: "accepted", timestamp };
 
 			await update(ref(db), updates);
 		} catch (error) {
@@ -29,9 +28,8 @@ export default function Request({user, db, users, setUsers, friendRequests, setF
 		if (!user?.uid || !senderUid) return;
 		try {
 			const updates = {};
-			// Remove the request
-			updates[`friendRequests/${user.uid}/${senderUid}`] = null;
-      updates[`friendRequests/${senderUid}/${user.uid}`] = null;
+			updates[`friendRequests/${user.uid}/${senderUid}`] = { status: "declined", timestamp };
+      updates[`friendRequests/${senderUid}/${user.uid}`] = { status: "declined", timestamp };
 
 			await update(ref(db), updates);
 		} catch (error) {
