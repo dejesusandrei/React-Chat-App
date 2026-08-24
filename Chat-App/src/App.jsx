@@ -15,7 +15,7 @@ function App() {
         <Routes>
             <Route path="/" element={<SignIn />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/home" element={<ProtectedRoute> <Home /> </ProtectedRoute>}>
+            <Route path="/home" element={<Home />}>
                 {/* Redirect /home -> /home/chats */}
                 <Route index element={<Navigate to="chats" replace />} />
 
