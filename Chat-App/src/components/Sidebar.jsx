@@ -127,7 +127,7 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 						</NavLink>
 					</div>
 
-					<div className={`w-full flex ${isSidebarOpen ? 'items-center gap-2' : 'flex-col items-center gap-1'} ${sidebarHidden ? 'mb-17' : 'mb-28'} `}>
+					<div className={`w-full flex ${isSidebarOpen ? 'items-center gap-2' : 'flex-col items-center gap-1'} `}>
 							
 						<button onClick={() => handleToggleProfile()}
 						ref={profileRef}
@@ -154,7 +154,7 @@ export default function Sidebar({isSidebarOpen, setIsSidebarOpen, isMobile, side
 				</div>
 
 				{isProfileOpen && (
-					<div className={`flex absolute ${sidebarHidden ? isSidebarOpen ? 'bottom-38 left-27' : 'bottom-47 left-4.75' : 'bottom-47.5 left-4.75 '} flex-col bg-[#242526] text-zinc-200 w-52 sm:w-62 px-2 py-2 gap-y-2 rounded-xl shadow-2xl z-50 border border-zinc-700/40
+					<div className={`flex absolute ${sidebarHidden ? isSidebarOpen ? 'bottom-20 left-27' : 'bottom-28 left-4.75' : 'bottom-17.5 left-4.75 '} flex-col bg-[#242526] text-zinc-200 w-52 sm:w-62 px-2 py-2 gap-y-2 rounded-xl shadow-2xl z-50 border border-zinc-700/40
 						/* Dito ginawa ang maliit na arrow tail sa bottom-left */
 						after:content-[''] 
 						after:absolute 
