@@ -146,7 +146,7 @@ function Home(){
 	}, [isSidebarOpen]);
 
 	// To handle resizing the page and for responsiveness
-	const { width } = useWindowSize();
+	const { width, height } = useWindowSize();
 	const isMobile = width < 80;
 	const sidebarHidden = width >= 600;
 	const closeSidebar = width < 1280;
@@ -210,9 +210,9 @@ function Home(){
 	return(
 		<>
 			<title>{`${title ? (`${title} | ReiChat`) : ('Reichat')}`}</title>		
-			<main className={`relative h-dvh bg-zinc-950 overflow-hidden py-1.5 px-1.5 sm:py-3.5 flex ${isMobile ? 'ml-0' : isSidebarOpen ? "ml-76" : "ml-18"}`}>
+			<main className={`relative h-dvh bg-zinc-950  overflow-hidden py-1.5 px-1.5 sm:py-3.5 flex ${isMobile ? 'ml-0' : isSidebarOpen ? "ml-76" : "ml-18"}`}>
 				<Sidebar isSidebarOpen={isSidebarOpen} setIsSidebarOpen={setIsSidebarOpen} isMobile={isMobile} unreadNotificationsCount={unreadNotificationsCount} markNotificationsAsRead={markNotificationsAsRead}
-				sidebarHidden={sidebarHidden} friendRequests={friendRequests} width={width} totalUnreadChats={totalUnreadChats} setActiveChat={setActiveChat}/>
+				sidebarHidden={sidebarHidden} height={height} friendRequests={friendRequests} width={width} totalUnreadChats={totalUnreadChats} setActiveChat={setActiveChat}/>
 
 				<aside className={`w-full lg:w-96 xl:w-md shrink-0 h-full p-3 overflow-hidden rounded-lg bg-zinc-800 ${activeChat ? "hidden lg:flex lg:flex-col" : "flex flex-col"}`}>
 					{/* Outlet renders <Chats /> || <Contacts/> */}

@@ -15,3 +15,36 @@
   overflow: hidden;         /* Hides any content that goes beyond the container */
   text-overflow: ellipsis;  /* Adds the '...' at the end */
 }
+
+/* 1. LOCK WHOLE BODY & PREVENT SCROLL LEAK */
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Pinipigilan ang buong browser window na mag-scroll */
+  -webkit-tap-highlight-color: transparent; /* Tinatanggal ang kulay-bughaw na highlight sa tap/click */
+}
+
+/* 2. PREVENT TEXT/UI SELECTION (Tinatanggal ang highlight effect na nasa GIF) */
+* {
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* 3. ALLOW SELECTION ONLY FOR INPUTS & TEXTAREAS */
+input, textarea {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+/* 4. HIDE SCROLLBARS GLOBALLY (Pero puwede pa ring mag-scroll ang inner list) */
+::-webkit-scrollbar {
+  display: none;
+  width: 0px;
+}
