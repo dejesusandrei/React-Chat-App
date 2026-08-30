@@ -9,23 +9,6 @@ import '../../index.css'
 export default function Notifications(){
 	const { user } = useContext(AuthContext);
 	const { notificationsList = [], users = [] } = useOutletContext() || {};
-	// const db = getDatabase(app);
-
-	// const [users, setUsers] = useState([]);
-
-	// useEffect(() =>{
-	// 	if (!user?.uid) return;
-
-	// 	// Get Users
-	// 	const userRef = ref(db, ('users'));
-	// 	const unsubscribe = onValue(userRef, (snapshot) => {
-	// 		if(snapshot.exists()){ setUsers(snapshot.val()); }
-	// 	})
-
-	// 	return () =>{
-	// 		unsubscribe();
-	// 	}
-	// }, [user?.uid, db]);
 
 	return(
 		<>
@@ -62,6 +45,7 @@ export default function Notifications(){
                       {status === 'accepted' && "accepted your friend request."}
                       {status === 'declined' && "declined your friend request."}
                       {status === 'cancelled' && "cancelled the friend request."}
+											{status === 'unfriended' && "removed you as a friend."}
 											<span className="pl-1 text-zinc-500 whitespace-nowrap">
 												· {formatShortTime(timestamp)}
 											</span>

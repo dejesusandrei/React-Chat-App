@@ -49,7 +49,6 @@ function Signup(){
 				firstName: firstName.trim(),
 				lastName: lastName.trim(),
 				email: email.trim(),
-				password: confirmPassword.trim(),
 				avatarColor: getRandomDarkColor(),
 				createdAt: new Date().toISOString(),
 			});
